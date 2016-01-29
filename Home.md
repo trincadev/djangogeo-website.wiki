@@ -12,23 +12,25 @@ This is a simple GeoDjango project. The admin interface is ready to use. The sou
 Quick 'n' dirty (see [here](https://bitbucket.org/aletrn/djangogeo/wiki/OUTPUT_COMMANDS) for the output from my debian box):
 
 ```bash
-$ git clone git@bitbucket.org:aletrn/djangogeo.git "gistest"
-$ cd gistest
-$ mkvirtualenv testdjango18	# from now the bash commands are within the virtualenv
-$ pip install -r requirements.txt 
-$ python manage.py shell	# test
+# bash
+git clone git@bitbucket.org:aletrn/djangogeo.git "gistest"
+cd gistest
+mkvirtualenv testdjango18	# from now the bash commands are within the virtualenv
+pip install -r requirements.txt 
+python manage.py shell	# test
 
-$ psql 
+# psql 
 postgres=# create database gistest;
 postgres=# create user gistest SUPERUSER;
 postgres=# \connect gistest 
 gistest=# CREATE EXTENSION IF NOT EXISTS postgis;
 
-$ python manage.py sqlmigrate world 0001 	# only a CONTROL
-$ python manage.py migrate
-$ python manage.py createsuperuser
+# bash
+python manage.py sqlmigrate world 0001 	# only a CONTROL
+python manage.py migrate
+python manage.py createsuperuser
 
-$ python manage.py shell
+python manage.py shell
 >>> from world import load; load.run()
 
 ```
@@ -36,8 +38,8 @@ $ python manage.py shell
 Finally, try it.
 
 ```bash
-$ python manage.py runserver localhost:8000
-
+# bash
+python manage.py runserver localhost:8000
 ```
 
 Before pushing on another repository or eventually on openshift, remember to use a proper `~/.gitignore_global` (or equivalent):
@@ -57,12 +59,14 @@ If you change the database name, remember to change also the dictionary entry in
 After the app creation, remember to repeat again the configuration commands for PostgreSQL (db and ROLE creation, postgis extension, )
 
 ```bash
-$ rhc app create -t python-2.7 -a testgis
-$ rhc cartridge add -c postgresql-9.2 -a testgis
+# bash
+rhc app create -t python-2.7 -a testgis
+rhc cartridge add -c postgresql-9.2 -a testgis
 ```
 
 
 ```sql 
+# psql
 postgres=# create database gistest;
 postgres=# create user gistest SUPERUSER;
 postgres=# \connect gistest 
@@ -72,19 +76,21 @@ gistest=# CREATE EXTENSION IF NOT EXISTS postgis;
 
 
 ```bash
-$ python manage.py sqlmigrate world 0001 	# only a CONTROL
-$ python manage.py migrate
-$ python manage.py createsuperuser
+# bash
+python manage.py sqlmigrate world 0001 	# only a CONTROL
+python manage.py migrate
+python manage.py createsuperuser
 
-$ python manage.py shell
+python manage.py shell
 >>> from world import load; load.run()
 ```
 
 In this case `git push` must be forced with the option `-f` because the `remote` destination lacks the local commits you are importing.
 
 ```bash
+# bash
 git remote set-url origin --push --add ssh://56aa82c20c1e66793300015d@testgis-ofcoursezen.rhcloud.com/~/git/testgis.git/
-vim .git/config 
+# vim .git/config 
 git log --oneline 
 git add --all -n
 git status 
@@ -96,7 +102,7 @@ git push -u origin master -v -f
 If your db user can't login, check its rights.
 
 ```sql
-$ psql 
+# psql 
 postgres=# \du gistest 
                   List of roles
  Role name |       Attributes        | Member of 
@@ -117,6 +123,7 @@ postgres=# \du gistest
 Some preliminary steps to configure `git` and `ssh`: 
 
 ```bash
+# bash
 echo "#ignoring
 .Python
 env
@@ -134,12 +141,14 @@ Reference folder: `~/workspace/PROGETTI_ARCHIVIATI/djangogeo_bitbucket_openshift
 To execute arbitrary commands with django shell on the rhc python app "appname":
 
 ```bash
+# bash
 rhc ssh appname "cd ~/app-deployments/current/repo/; echo 'import django; print django.get_version()' | python manage.py shell"
 ```
     
 To create and start a new app on OPENSHIFT use simply `git push` (automatically this rebuild and deploy):
 
 ```bash
+# bash
 cd ~/workspace
 rhc app-create -a djangogeo -t python-2.7
 #ask to confirm for upload ssh key to rhcloud if not present; best to upload later
@@ -163,6 +172,7 @@ Configure Django project through eclipse.
 If missing, install/configure `virtualenvwrapper` (add libraries loaded from interpreter from eclipse options):
 
 ```bash
+# bash
 mkvirtualenv django18
 workon django18
 cd ~/workspace/djangogeo
@@ -177,6 +187,7 @@ Follow the [GeoDjango tutorial](https://docs.djangoproject.com/en/1.8/ref/contri
 If all is ok, prepare a remote deploy:
 
 ```bash
+# bash
 # ... DJANGO TUTORIAL ...
 python manage.py runserver localhost:8888
 
@@ -190,6 +201,7 @@ git commit -m "test for Django start, with custom djangogeo/settings.py"
 * create folders for static and media files  
 
 ```bash
+# bash
 touch wsgi/media/.gitkeep   wsgi/static/.gitkeep   djangogeo/static/.gitkeep
 git commit -m "added action_hooks scripts, static folders: .openshift/action_hooks/build,deploy"
 
@@ -205,6 +217,7 @@ git push -u origin master
 * create the tables (makemigrations, migrate)
 
 ```bash
+# bash
 # ...customize the app before commit, then execute local makemigrations!
 # ...DJANGO TUTORIAL...
 
@@ -241,6 +254,7 @@ git push -u origin master
 geographic world border: use `world/load.py` to load the gis data into postgis.
 
 ```bash
+# bash
 echo "from world import load; load.run()" | python manage.py shell'
 git commit -m "load nations borders in postgis: world/load.py, shp in world/data/" 
 rhc ssh djangogeo 'cd ~/app-deployments/current/repo; echo "from world import load; load.run()" | python manage.py shell'
